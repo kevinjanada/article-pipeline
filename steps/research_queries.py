@@ -6,7 +6,20 @@ that will find authoritative content for the article.
 """
 
 import json
+from datetime import datetime
 from llm import call_llm, load_prompt
+
+
+def _get_recent_year() -> int:
+  """Get the most recent year with substantial content.
+
+  In Jan-Feb, use previous year (content from last year).
+  In Mar-Dec, use current year.
+  """
+  now = datetime.now()
+  if now.month <= 2:
+    return now.year - 1
+  return now.year
 
 
 def generate_queries(topic: str) -> list[str]:
@@ -14,12 +27,13 @@ def generate_queries(topic: str) -> list[str]:
   Generate 8-10 search queries for researching the given topic.
 
   Args:
-    topic: The article keyword/topic (e.g., "best tennis strings for topspin 2025")
+    topic: The article keyword/topic (e.g., "best tennis strings for topspin")
 
   Returns:
     List of search query strings.
   """
-  system_prompt = load_prompt("query_gen")
+  recent_year = _get_recent_year()
+  system_prompt = load_prompt("query_gen").format(current_year=recent_year)
   user_prompt = f"Topic: {topic}"
 
   response = call_llm(

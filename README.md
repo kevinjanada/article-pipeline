@@ -1,70 +1,60 @@
 # Article Content Pipeline
 
-Takes a tennis keyword/topic and produces a publishable, SEO-optimized article through automated research, summarization, outlining, and drafting.
+Automated SEO affiliate content pipeline for tennis gear articles. Takes a keyword/topic and produces a publishable, SEO-optimized article through automated research, synthesis, outlining, and drafting.
 
-## How it works
+📖 **For detailed technical specifications, see [SPEC.md](SPEC.md)**
 
-The pipeline runs 5 steps in sequence:
+## Quick Overview
 
-| Step | What it does | LLM |
-|------|-------------|-----|
-| 1. Research queries | Generates 8-10 search queries from your topic | Grok 4.1 Fast (OpenRouter) |
-| 2. Search & scrape | Searches DuckDuckGo, scrapes top results with Trafilatura | — |
-| 3. Summarize | Distills each scraped page into key facts | qwen2.5:14b (Ollama) |
-| 4. Outline | Creates an SEO-optimized article outline | Grok 4.1 Fast (OpenRouter) |
-| 5. Draft | Writes the full article with YAML frontmatter | Grok 4.1 Fast (OpenRouter) |
+The pipeline runs research → categorization → synthesis → writing:
 
-After step 4, the pipeline **pauses** so you can review and edit the outline before drafting.
+| Step | What it does |
+|------|-------------|
+| 1. Research queries | Generates 8-10 search queries from your topic |
+| 2. Search & scrape | Searches SearXNG, fetches full articles with curl_cffi/Playwright |
+| 3. Categorize sources | Categorizes sources by type (forum, expert, guide, etc.) |
+| 4. Synthesize notes | Synthesizes cross-source insights into structured notes |
+| 5. Outline | Creates an SEO-optimized article outline |
+| 6. Draft | Writes the full article with YAML frontmatter |
+| 7. Polish | Polishes the draft for publication |
+
+After the outline is generated, the pipeline **pauses** for your review before drafting.
 
 ## Prerequisites
 
 - Python 3.11+ (managed via pyenv)
-- An [OpenRouter](https://openrouter.ai/) API key
-- Ollama running qwen2.5:14b at `http://192.168.18.46:11434/`
+- API keys configured in `.env` (see Setup)
+- SearXNG instance running at `http://192.168.18.230:8888`
 
 ## Setup
 
 ```bash
 cd /Users/kevin/projects/article-pipeline
-```
-
-### 1. Activate the virtual environment
-
-This project uses a Python **venv** — an isolated environment where all the dependencies (openai, trafilatura, etc.) are installed. You need to activate it before running anything:
-
-```bash
 source .venv/bin/activate
 ```
 
-You'll see `(.venv)` appear in your terminal prompt. This means the venv is active and the pipeline's packages are available.
-
-To deactivate later (return to your normal shell):
-
-```bash
-deactivate
-```
-
-> **Why venv?** pyenv manages which *Python version* you use. venv manages which *packages* are installed. They work together — pyenv provided Python 3.11.10, and venv keeps this project's packages separate from everything else on your system. If you see `ModuleNotFoundError` when running the pipeline, you forgot to activate the venv.
-
-### 2. Set your API key
+### 1. Configure environment
 
 ```bash
 cp .env.example .env
 ```
 
-Edit `.env` and add your OpenRouter API key:
+Edit `.env` and add your API keys:
 
 ```
 OPENROUTER_API_KEY=sk-or-v1-your-key-here
+OPENCODE_API_KEY=your-opencode-key
 ```
 
-### 3. Install dependencies (only needed once, or after adding new packages)
+### 2. Install dependencies
 
 ```bash
 pip install -e .
+pip install curl_cffi playwright
+playwright install chromium
 ```
 
-The dependencies are already installed in the existing `.venv/`, so you only need this if you're setting up fresh or something changed in `pyproject.toml`.
+> **Note:** `curl_cffi` and `playwright` need to be installed in the venv for the search/scrape step to work properly.
 
 ## Usage
 
@@ -74,7 +64,7 @@ The dependencies are already installed in the existing `.venv/`, so you only nee
 python pipeline.py "best tennis strings for topspin 2025"
 ```
 
-This runs all 5 steps. After the outline is generated, it pauses for your review. You can:
+This runs all steps. After the outline is generated, it pauses for your review. You can:
 - Press **Enter** or type **y** to continue to drafting
 - Type **n** to stop (resume later with `--step draft`)
 - Type **edit** to manually edit the outline file first
@@ -87,54 +77,90 @@ python pipeline.py --no-pause "best tennis strings for topspin 2025"
 
 ### Run a single step
 
-If a step fails or you want to re-run part of the pipeline, you can run individual steps using the output directory from a previous run:
-
 ```bash
-python pipeline.py --step research_queries --topic-dir output/best-tennis-strings-for-topspin-2025
-python pipeline.py --step search_scrape   --topic-dir output/best-tennis-strings-for-topspin-2025
-python pipeline.py --step summarize       --topic-dir output/best-tennis-strings-for-topspin-2025
-python pipeline.py --step outline         --topic-dir output/best-tennis-strings-for-topspin-2025
-python pipeline.py --step draft           --topic-dir output/best-tennis-strings-for-topspin-2025
+# Generate queries
+python pipeline.py --step research_queries "best tennis strings for topspin 2025"
+
+# Search and scrape (requires queries.json from previous step)
+python pipeline.py --step search_scrape --topic-dir output/best-tennis-strings-for-topspin-2025
+
+# Categorize sources (requires full_articles/ from previous step)
+python pipeline.py --step categorize_sources --topic-dir output/best-tennis-strings-for-topspin-2025
+
+# Synthesize notes (requires sources.json from previous step)
+python pipeline.py --step synthesize_notes --topic-dir output/best-tennis-strings-for-topspin-2025
+
+# Generate outline
+python pipeline.py --step outline --topic-dir output/best-tennis-strings-for-topspin-2025
+
+# Write draft
+python pipeline.py --step draft --topic-dir output/best-tennis-strings-for-topspin-2025
+
+# Polish
+python pipeline.py --step polish --topic-dir output/best-tennis-strings-for-topspin-2025
 ```
 
-Each step reads its inputs from the topic directory and writes its outputs there.
+### Test with the research pack tester
+
+```bash
+# Test all research steps (steps 1-4)
+python test_research_pack.py "best tennis strings for spin"
+
+# Test individual research steps
+python test_research_pack.py --step research_queries "best tennis strings for spin"
+python test_research_pack.py --step search_scrape output/best-tennis-strings-for-spin
+python test_research_pack.py --step categorize_sources output/best-tennis-strings-for-spin
+python test_research_pack.py --step synthesize_notes output/best-tennis-strings-for-spin
+```
 
 ## Output
 
-Each run creates a subdirectory under `output/` named after your topic:
+Each run creates a subdirectory under `output/` named after your topic. Example:
 
 ```
-output/best-tennis-strings-for-topspin-2025/
-├── topic.txt        # The original topic
-├── queries.json     # Generated search queries
-├── scraped.json     # Raw scraped page data
-├── summaries.json   # Structured summaries
-├── summaries.md     # Summaries in readable markdown
-├── outline.md       # Article outline (editable before drafting)
-└── article.md       # Final article with YAML frontmatter
+output/best-tennis-strings-for-spin/
+├── queries.json              # Generated search queries
+├── scraped.json              # Search results metadata
+├── full_articles/            # Individual .md files (one per source)
+│   ├── article-001.md
+│   ├── article-002.md
+│   └── ...
+├── sources.json              # Categorized source index
+├── notes.md                  # Structured research synthesis
+├── outline.md                # Article outline (for review)
+├── article.md                # Draft article
+└── article_polished.md       # Final polished article
 ```
 
-## Swapping models
+See [SPEC.md](SPEC.md) for the complete output structure and file descriptions.
 
-LLM configuration lives in `config.py`. Each step maps to a named profile, and each profile specifies a model, API endpoint, and settings. To change a model, edit the relevant profile:
+## Configuration
 
-```python
-LLM_PROFILES = {
-    "thinking": {
-        "model": "x-ai/grok-4-1-fast",       # change model here
-        "base_url": "https://openrouter.ai/api/v1",
-        "api_key": os.getenv("OPENROUTER_API_KEY", ""),
-        "temperature": 0.7,
-        "max_tokens": 4096,
-    },
-    "summarize": {
-        "model": "qwen2.5:14b",               # or here
-        "base_url": "http://192.168.18.46:11434/v1",
-        "api_key": "ollama",
-        "temperature": 0.3,
-        "max_tokens": 2048,
-    },
-}
+Model configuration lives in `config.py`. See [SPEC.md](SPEC.md) for:
+- LLM profile configuration
+- Search settings (SearXNG host, result limits)
+- Step-to-model mappings
+
+## Documentation
+
+- **[SPEC.md](SPEC.md)** - Detailed technical specification, architecture, and current implementation status
+- **[pipeline_specs/1_research_pack_IMPLEMENTED.md](pipeline_specs/1_research_pack_IMPLEMENTED.md)** - Research pack implementation details
+
+## Project Structure
+
 ```
-
-Both OpenRouter and Ollama use OpenAI-compatible APIs, so any provider that exposes `/v1/chat/completions` will work.
+.
+├── pipeline.py              # Main entry point
+├── config.py                # Configuration and LLM profiles
+├── steps/                   # Pipeline step implementations
+│   ├── research_queries.py
+│   ├── search_scrape.py
+│   ├── categorize_sources.py
+│   ├── synthesize_notes.py
+│   ├── outline.py
+│   ├── draft.py
+│   └── polish.py
+├── prompts/                 # LLM prompts
+├── output/                  # Pipeline outputs (gitignored)
+└── SPEC.md                  # Technical specification
+```
