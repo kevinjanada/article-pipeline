@@ -6,7 +6,7 @@ so we use the openai SDK as a single client for everything.
 """
 
 from openai import OpenAI
-from config import LLM_PROFILES, STEP_PROFILES, PROMPTS_DIR
+from config import LLM_PROFILES, STEP_PROFILES, PROMPTS_DIR, SKILLS_DIR
 
 
 def get_client(profile_name: str) -> tuple[OpenAI, dict]:
@@ -61,4 +61,8 @@ def call_llm(
 def load_prompt(name: str) -> str:
   """Load a prompt template from the prompts/ directory."""
   path = PROMPTS_DIR / f"{name}.txt"
+  return path.read_text(encoding="utf-8")
+
+def load_skill(name: str) -> str:
+  path = SKILLS_DIR / f"{name}/SKILL.md"
   return path.read_text(encoding="utf-8")

@@ -16,6 +16,7 @@ load_dotenv()
 # ---------------------------------------------------------------------------
 PROJECT_ROOT = Path(__file__).parent
 PROMPTS_DIR = PROJECT_ROOT / "prompts"
+SKILLS_DIR = PROJECT_ROOT / "skills"
 OUTPUT_DIR = PROJECT_ROOT / "output"
 
 # ---------------------------------------------------------------------------
@@ -23,7 +24,7 @@ OUTPUT_DIR = PROJECT_ROOT / "output"
 # To swap models, just edit the dict below.
 # ---------------------------------------------------------------------------
 LLM_PROFILES = {
-  # Used for: research query generation, outline, article drafting
+  # Used for: research query generation, outline, article writing
   # "thinking": {
   #   "model": "x-ai/grok-4.1-fast",
   #   "base_url": "https://openrouter.ai/api/v1",
@@ -37,22 +38,6 @@ LLM_PROFILES = {
     "api_key": os.getenv("OPENCODE_API_KEY", ""),
     "temperature": 0.7,
     "max_tokens": 4096,
-  },
-  # Used for: summarizing scraped research pages
-  "summarize": {
-    "model": "qwen2.5:14b-instruct-q4_K_M",
-    "base_url": "http://192.168.18.46:11434/v1",
-    "api_key": "ollama",  # Ollama requires a non-empty string but ignores it
-    "temperature": 0.3,
-    "max_tokens": 2048,
-  },
-  # Used for: polishing drafts with Claude 3.5 Sonnet
-  "polish": {
-    "model": "anthropic/claude-3.5-sonnet",
-    "base_url": "https://openrouter.ai/api/v1",
-    "api_key": os.getenv("OPENROUTER_API_KEY", ""),
-    "temperature": 0.4,
-    "max_tokens": 8192,
   },
 }
 
@@ -126,10 +111,8 @@ CATEGORY_KEYWORDS = {
 # ---------------------------------------------------------------------------
 STEP_PROFILES = {
   "research_queries": "thinking",
-  "summarize": "summarize",
   "categorize_sources": "thinking",
   "synthesize_notes": "thinking",
   "outline": "thinking",
-  "draft": "thinking",
-  "polish": "polish",
+  "write": "thinking",
 }

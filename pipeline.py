@@ -9,8 +9,7 @@ Usage:
   # Run from a specific step (using existing output directory)
   python pipeline.py --step search_scrape --topic-dir output/best-tennis-strings-for-topspin-2025
   python pipeline.py --step outline --topic-dir output/best-tennis-strings-for-topspin-2025
-  python pipeline.py --step draft --topic-dir output/best-tennis-strings-for-topspin-2025
-  python pipeline.py --step polish --topic-dir output/best-tennis-strings-for-topspin-2025
+  python pipeline.py --step write --topic-dir output/best-tennis-strings-for-topspin-2025
 
   # Skip the outline review pause
   python pipeline.py --no-pause "best tennis strings for topspin 2025"
@@ -29,12 +28,10 @@ from rich.progress import Progress, SpinnerColumn, TextColumn
 from config import OUTPUT_DIR
 from steps.research_queries import generate_queries
 from steps.search_scrape import search_and_scrape
-from steps.summarize import summarize_pages, format_summaries_markdown
 from steps.categorize_sources import categorize_sources, build_sources_data
 from steps.synthesize_notes import synthesize_notes
 from steps.outline import generate_outline
-from steps.draft import draft_article
-from steps.polish import polish_article
+from steps.write import write_article
 
 console = Console()
 
@@ -82,14 +79,6 @@ def run_step(step_name: str, topic: str, topic_dir: Path, no_pause: bool = False
     save_file(topic_dir / "scraped.json", json.dumps(scraped, indent=2))
     console.print(f"  Scraped {len(scraped)} pages")
 
-  elif step_name == "summarize":
-    scraped = json.loads(load_file(topic_dir / "scraped.json"))
-    summaries = summarize_pages(topic, scraped)
-    save_file(topic_dir / "summaries.json", json.dumps(summaries, indent=2))
-    summaries_md = format_summaries_markdown(summaries)
-    save_file(topic_dir / "summaries.md", summaries_md)
-    console.print(f"  Summarized {len(summaries)} relevant pages")
-
   elif step_name == "categorize_sources":
     categorized = categorize_sources(topic, topic_dir)
     sources_data = build_sources_data(categorized)
@@ -112,18 +101,12 @@ def run_step(step_name: str, topic: str, topic_dir: Path, no_pause: bool = False
       console.print(f"  {topic_dir / 'outline.md'}")
       input("Press Enter when ready to continue...")
 
-  elif step_name == "draft":
-    summaries_md = load_file(topic_dir / "summaries.md")
+  elif step_name == "write":
+    notes_md = load_file(topic_dir / "notes.md")
     outline = load_file(topic_dir / "outline.md")
-    article = draft_article(topic, outline, summaries_md)
+    article = write_article(topic, outline, notes_md)
     save_file(topic_dir / "article.md", article)
-    console.print("  Drafted complete article")
-
-  elif step_name == "polish":
-    draft_content = load_file(topic_dir / "article.md")
-    polished_article = polish_article(draft_content)
-    save_file(topic_dir / "article_polished.md", polished_article)
-    console.print("  Polished article for publication")
+    console.print("  Written complete article")
 
   else:
     raise ValueError(f"Unknown step: {step_name}")
@@ -132,7 +115,7 @@ def run_step(step_name: str, topic: str, topic_dir: Path, no_pause: bool = False
 def main() -> None:
   parser = argparse.ArgumentParser(description="Article Content Pipeline")
   parser.add_argument("topic", nargs="?", help="Article topic/keyword")
-  parser.add_argument("--step", choices=["research_queries", "search_scrape", "categorize_sources", "synthesize_notes", "outline", "draft", "polish"])
+  parser.add_argument("--step", choices=["research_queries", "search_scrape", "categorize_sources", "synthesize_notes", "outline", "write"])
   parser.add_argument("--topic-dir", type=Path, help="Existing topic directory to resume from")
   parser.add_argument("--no-pause", action="store_true", help="Skip the outline review pause")
   parser.add_argument("--type", choices=["bestof", "comparison", "pillar", "brand"], default="bestof", help="Article type for outline generation (default: bestof)")
@@ -160,7 +143,7 @@ def main() -> None:
   console.print(Panel.fit(f"[bold]Article Pipeline:[/bold] {topic}", border_style="blue"))
 
   # Determine which steps to run
-  steps = ["research_queries", "search_scrape", "categorize_sources", "synthesize_notes", "outline", "draft", "polish"]
+  steps = ["research_queries", "search_scrape", "categorize_sources", "synthesize_notes", "outline", "write"]
   if args.step:
     start_idx = steps.index(args.step)
     steps = steps[start_idx:]

@@ -22,7 +22,7 @@ Purpose: High commercial intent; easy to link to Poly/Hybrid pages.
 4) Value/“Good” intent
 
 Title: Good Tennis Strings (Best Value Picks): What to Buy When You Don’t Want to Overspend
-Primary keyword: good tennis strings
+Primary keyword: best value tennis strings
 Purpose: Captures “I want something decent” buyers; great conversion page.
 
 5) Comparison page (strong bottom-funnel)

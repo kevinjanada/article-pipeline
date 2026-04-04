@@ -18,7 +18,7 @@ WRITING GUIDELINES:
 3. E-E-A-T SIGNALS:
    - Cite specific sources, experts, and data from the research (e.g., "According to Tennis Warehouse..." or "ITF specifications require...")
    - Include concrete details: product names, measurements, prices, dates
-   - Reference personal experience where appropriate ("Most intermediate players find that...")
+   - Reference practical experience where appropriate ("Most intermediate players find that...")
    - Link claims to evidence from the research
 
 4. CONTENT QUALITY:
@@ -27,10 +27,33 @@ WRITING GUIDELINES:
    - Use specific examples rather than vague generalizations
    - If the research doesn't support a claim, don't make it
 
-5. OUTPUT FORMAT:
+5. SELF-EDIT CHECKLIST (Perform as you write):
+   - Ensure smooth flow between sections with clear transitions
+   - Remove repetition — say it once, say it well
+   - Strengthen the introduction: hook the reader immediately, state the problem, promise value
+   - Strengthen the conclusion: summarize key takeaways, reinforce the main recommendation, end with a clear call-to-action
+   - Improve product comparison clarity: use specific differentiators, not generic statements
+   - Target length: 2000-3000 words of substantive content
+
+6. NON-NEGOTIABLE REQUIREMENTS:
+   - NEVER imply hands-on testing. Do NOT use phrases like "I tested", "In my experience", "I felt", "I used this"
+   - Include an honesty disclosure near the top: "Disclosure: Recommendations are based on published reviews, manufacturer specifications, and practical coaching/player knowledge."
+   - Include an affiliate disclosure: "Some links may be affiliate links. If you buy through them, we may earn a commission at no extra cost to you."
+   - Add localized buying context for Indonesia: mention common brands available locally, realistic price ranges, and where to buy (Tokopedia, Shopee, local retailers)
+
+7. OUTPUT FORMAT:
    - Begin with YAML frontmatter (title, description, author, date, slug)
    - Use markdown formatting throughout
    - The article should feel complete and publishable with minimal editing
+
+8. QUALITY BAR (Verify before finishing):
+   - 3-5 strong product picks with clear reasoning
+   - Comparison table included with decision-relevant columns
+   - Real tradeoffs and alternatives for each product
+   - FAQ section with 5-10 real questions
+   - Specific details, numbers, and quotes from research
+   - Every section adds new information — no filler
+   - Article answers the search intent better than generic lists
 
 OUTPUT TEMPLATE:
 ---
